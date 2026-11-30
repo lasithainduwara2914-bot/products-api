@@ -1,47 +1,48 @@
 package uk.ac.westminster.products_api;
 
 import org.springframework.stereotype.Service;
+import uk.ac.westminster.products_api.repository.ProductRepository;
+
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ProductService {
 
-    private List<Product> products = new ArrayList<>();
-    private Long nextId = 1L;
+    // Always depend on the interface, never the concrete class
+    private final ProductRepository repository;
+
+    public ProductService(ProductRepository repository) {
+        this.repository = repository;
+    }
 
     public List<Product> getAllProducts() {
-        return products;
+        return repository.findAll();
+    }
+
+    public Product getProductById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     public Product addProduct(Product product) {
-        product.setId(nextId++);
-        products.add(product);
-        return product;
+        return repository.save(product);
     }
-    public java.util.Optional<Product> getProductById(Long id) {
-        return products.stream()
-                .filter(p -> p.getId().equals(id))
-                .findFirst();
+
+    public void deleteProduct(Long id) {
+        getProductById(id); // throws 404 if product does not exist
+        repository.delete(id);
     }
-    // Delete product by ID
-    public boolean deleteProductById(Long id) {
-        return products.removeIf(p -> p.getId().equals(id));
-    }
-    // Search products by name (case-insensitive)
-    public List<Product> searchProducts(String query) {
-        return products.stream()
-                .filter(p -> p.getName() != null && p.getName().toLowerCase().contains(query.toLowerCase()))
+
+    public List<Product> findByName(String name) {
+        return repository.findAll().stream()
+                .filter(p -> p.getName().contains(name))
                 .toList();
     }
 
-    public ProductService() {
-        products.add(new DigitalProduct(nextId++, "Clean Code (E-book)", 29.99, "/downloads/clean-code.pdf", 4.2));
-        products.add(new PhysicalProduct(nextId++, "27-inch Monitor", 249.99, 5.4, "61cm x 41cm x 18cm"));
-    }
     public List<String> getAllSummaries() {
         List<String> summaries = new ArrayList<>();
-        for (Product p : products) {
+        for (Product p : repository.findAll()) {
             summaries.add(p.getSummary());
         }
         return summaries;

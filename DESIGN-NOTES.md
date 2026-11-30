@@ -1,0 +1,5 @@
+# Design Notes — Tutorial 7
+
+1. **Modularity:** I applied the Dependency Inversion Principle in `ProductService.java` by depending on the `ProductRepository` interface instead of `InMemoryProductRepository`, cleanly separating business logic from storage details.
+2. **Testability:** Because `ProductController.java` and `ProductService.java` now use constructor injection with `final` fields rather than `@Autowired` field injection, I can construct them directly in unit tests with `new` and pass in a fake or mock `ProductRepository` without starting Spring.
+3. **The Swap Test:** If we move from in-memory storage to a SQL database, we only need to add a new `@Repository` class implementing `ProductRepository` and remove `InMemoryProductRepository`, requiring zero line changes in `ProductService.java` or `ProductController.java`.
