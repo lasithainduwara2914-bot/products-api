@@ -22,5 +22,11 @@ public abstract class Product {
     public void setName(String name) { this.name = name; }
 
     public double getPrice() { return price; }
-    public void setPrice(double price) { this.price = price; }
+
+    public void setPrice(double price) {
+        if (price < 0) {
+            throw new IllegalArgumentException("Price cannot be negative");
+        }
+        this.price = price;
+    }
 }
